@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Логи — Дагестанские ученые</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="bg-animated"></div>
+
+  <div class="glass-card logs-layout">
+    <div class="left-col">
+      <h2>Логи</h2>
+      <pre id="logs" class="logs-box"></pre>
+    </div>
+
+    <div class="right-col">
+      <h3>Визуализация (Слайдшоу)</h3>
+      <div id="slideshow" class="slideshow">
+        <img id="slide-img" src="" alt="visual" style="max-width:100%; max-height:420px;" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const uploadedFile = new URLSearchParams(window.location.search).get('file');
+    if (uploadedFile) {
+      const evtSource = new EventSource('/stream-logs?file=' + encodeURIComponent(uploadedFile));
+      const logsBox = document.getElementById('logs');
+      evtSource.addEventListener('log', e => {
+        logsBox.textContent += e.data + "\\n";
+        logsBox.scrollTop = logsBox.scrollHeight;
+      });
+      evtSource.addEventListener('end', e => {
+        logsBox.textContent += "\\n=== PROCESS FINISHED ===\\n";
+        evtSource.close();
+      });
+      evtSource.addEventListener('error', e => {
+        logsBox.textContent += "\\n=== ERROR ===\\n";
+      });
+    }
+
+    let images = [];
+    let idx = -1;
+    function pollImages(){
+      fetch('/images/list').then(r => r.json()).then(list => {
+        images = list;
+      }).catch(()=>{});
+    }
+    setInterval(pollImages, 2000);
+    setInterval(() => {
+      if (images.length === 0) return;
+      idx = (idx + 1) % images.length;
+      const img = document.getElementById('slide-img');
+      img.src = '/images/' + encodeURIComponent(images[idx]) + '?t=' + Date.now();
+    }, 2500);
+
+    pollImages();
+  </script>
+</body>
+</html>

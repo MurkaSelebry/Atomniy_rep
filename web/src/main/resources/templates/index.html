@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дагестанские ученые - Квантовые технологии</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: rgba(0, 0, 0, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --accent-color: #64ffda;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --error-color: #f44336;
+            --info-color: #2196f3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Background Canvas */
+        #background-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: linear-gradient(135deg, #0f0f23, #1a1a2e, #16213e);
+        }
+
+        /* Glass Panel Base Styles */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px var(--glass-shadow),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Screen 1 - Upload */
+        .upload-container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .team-title {
+            font-size: 3.5rem;
+            font-weight: 300;
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--accent-color), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(100, 255, 218, 0.3);
+        }
+
+        .main-panel {
+            padding: 3rem;
+            margin: 2rem 0;
+        }
+
+        .algorithm-section {
+            margin-bottom: 3rem;
+        }
+
+        .algorithm-section h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+        }
+
+        .algorithm-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .note {
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        /* File Upload */
+        .upload-zone {
+            border: 2px dashed var(--glass-border);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent-color);
+            background: rgba(100, 255, 218, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--accent-color);
+            background: rgba(100, 255, 218, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-subtext {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .file-info {
+            display: none;
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        /* Button Styles */
+        .glass-button {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+        }
+
+        .glass-button:active {
+            transform: translateY(0);
+        }
+
+        .glass-button.primary {
+            background: linear-gradient(135deg, var(--accent-color), rgba(100, 255, 218, 0.8));
+            color: #0f0f23;
+            font-weight: 600;
+        }
+
+        .glass-button.primary:hover {
+            background: linear-gradient(135deg, rgba(100, 255, 218, 1), rgba(100, 255, 218, 0.9));
+        }
+
+        /* Screen 2 - Processing */
+        .processing-container {
+            max-width: 1400px;
+            width: 95%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            min-height: 80vh;
+        }
+
+        .logs-panel {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent-color);
+            text-align: center;
+        }
+
+        .logs-container {
+            height: 80vh;
+            width: 98%;
+            max-width: 1400px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 0 auto;
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            padding: 0.3rem 0.5rem;
+            border-radius: 6px;
+            animation: logFadeIn 0.5s ease;
+        }
+
+        @keyframes logFadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .log-timestamp {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+            min-width: 60px;
+        }
+
+        .log-level {
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .log-level.INFO {
+            background: rgba(33, 150, 243, 0.3);
+            color: #2196f3;
+        }
+
+        .log-level.DEBUG {
+            background: rgba(156, 39, 176, 0.3);
+            color: #9c27b0;
+        }
+
+        .log-level.WARNING {
+            background: rgba(255, 152, 0, 0.3);
+            color: #ff9800;
+        }
+
+        .log-level.ERROR {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+        }
+
+        .log-message {
+            flex: 1;
+        }
+
+
+        /* Screen 3 - Results */
+        .results-container {
+            max-width: 1400px;
+            width: 95%;
+            margin: 0 auto;
+        }
+
+        .success-message {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--accent-color), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 300;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Стили для блока стоимости */
+        .cost-section {
+            margin-bottom: 3rem;
+        }
+
+        .cost-card {
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(100, 255, 218, 0.1), rgba(100, 255, 218, 0.05));
+            border: 2px solid rgba(100, 255, 218, 0.3);
+        }
+
+        .cost-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .cost-icon {
+            font-size: 4rem;
+            opacity: 0.8;
+        }
+
+        .cost-info {
+            text-align: center;
+        }
+
+        .cost-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .cost-label {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .downloads-section {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .downloads-section h3 {
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .download-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .progress-step {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active {
+            background: var(--accent-color);
+            transform: scale(1.3);
+            box-shadow: 0 0 15px var(--accent-color);
+        }
+
+        .progress-step.completed {
+            background: var(--success-color);
+        }
+
+        /* Стили для декомпозированного алгоритма */
+        .section-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .decomposition-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .decomposition-result.success {
+            background: rgba(34, 197, 94, 0.1);
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .decomposition-result.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .team-title {
+                font-size: 2.5rem;
+            }
+
+            .main-panel {
+                padding: 2rem;
+            }
+
+            .download-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Input styles */
+        .input-section, .quantum-section, .download-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .input-section h4, .quantum-section h4, .download-section h4 {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .glass-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .glass-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.3);
+        }
+
+        .glass-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Стили для выпадающих списков */
+        select.glass-input {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.7rem center;
+            background-size: 1rem;
+            padding-right: 2.5rem;
+        }
+
+        select.glass-input option {
+            background: rgba(0, 0, 0, 0.9);
+            color: var(--text-primary);
+            padding: 0.5rem;
+        }
+
+        /* Стили для отображения графа */
+        .graph-display-section {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .graph-image-container {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .graph-image-display {
+            max-width: 100%;
+            max-height: 600px;
+            border-radius: 8px;
+            border: 2px solid rgba(100, 255, 218, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .graph-image-display:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 32px rgba(100, 255, 218, 0.4);
+        }
+
+        .graph-info {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .graph-id-display,
+        .driver-id-display {
+            background: rgba(100, 255, 218, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+        }
+
+        .quantum-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(100, 255, 218, 0.1);
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+        }
+
+        .quantum-result.show {
+            display: block;
+        }
+
+        /* Hidden utility */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+<canvas id="background-canvas"></canvas>
+
+<!-- Progress Indicator -->
+
+<!-- Screen 1: Upload -->
+<div class="screen active" id="screen-1">
+    <div class="upload-container">
+        <h1 class="team-title">Дагестанские ученые</h1>
+
+        <div class="glass-panel main-panel">
+            <div class="algorithm-section">
+                <h3>Описание алгоритма</h3>
+                <p class="algorithm-description">
+                    Наш квантовый алгоритм использует принципы суперпозиции и квантовой запутанности для обработки больших массивов данных.
+                    Алгоритм оптимизирует процесс поиска зависимостей в структурированных данных, применяя квантовые вентили для
+                    параллельной обработки множественных состояний одновременно.
+                </p>
+                <p class="algorithm-description">
+                    Ключевые особенности:
+                    • Квантовое ускорение обработки данных<br>
+                    • Оптимизация параметров через квантовый отжиг<br>
+                    • Автоматическая коррекция ошибок<br>
+                    • Визуализация квантовых состояний
+                </p>
+                <p class="note">(Здесь будет описание алгоритма в формате MD/HTML)</p>
+            </div>
+
+            <div class="upload-section">
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Перетащите файлы сюда или нажмите для выбора</div>
+                    <div class="upload-subtext">Поддерживаются .csv файлы или 2 .npy файла</div>
+                    <input type="file" id="file-input" accept=".csv,.npy" multiple style="display: none;">
+                </div>
+
+                <div class="file-info" id="file-info">
+                    <div id="file-details"></div>
+                </div>
+
+                <button class="glass-button primary" id="upload-btn" disabled>
+                    Начать обработку
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Screen 2: Processing -->
+<div class="screen" id="screen-2">
+    <div class="processing-container">
+        <div class="glass-panel logs-panel">
+            <h3 class="panel-title">Логи обработки</h3>
+            <div class="logs-container" id="logs-container">
+                <!-- Logs will be added dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 2rem;">
+        <button class="glass-button" id="back-to-upload-btn" style="margin-right: 1rem;">
+            ← Назад к загрузке
+        </button>
+        <button class="glass-button primary hidden" id="to-results-btn">
+            Перейти к результатам
+        </button>
+    </div>
+</div>
+
+<!-- Screen 3: Results -->
+<div class="screen" id="screen-3">
+    <div class="results-container">
+        <h2 class="success-message">Результаты обработки</h2>
+
+        <div class="metrics-grid" id="metrics-grid">
+            <div class="glass-panel metric-card">
+                <div class="metric-value" id="total-graphs">-</div>
+                <div class="metric-label">Количество графов</div>
+            </div>
+            <div class="glass-panel metric-card">
+                <div class="metric-value" id="total-drivers">-</div>
+                <div class="metric-label">Количество водителей</div>
+            </div>
+        </div>
+
+        <!-- Отдельный блок для стоимости проезда -->
+        <div class="cost-section">
+            <div class="glass-panel cost-card">
+                <div class="cost-content">
+                    <div class="cost-info">
+                        <div class="cost-value" id="total-cost">-</div>
+                        <div class="cost-label">Общая стоимость проезда</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel downloads-section">
+            <h3>Дополнительные функции</h3>
+            
+            <!-- Поля для ID графа и водителя -->
+            <div class="input-section">
+                <h4>Визуализация графа</h4>
+                <div class="input-group">
+                    <label for="graph-id">ID графа:</label>
+                    <select id="graph-id" class="glass-input">
+                        <option value="">Выберите граф...</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="driver-id">ID водителя:</label>
+                    <select id="driver-id" class="glass-input">
+                        <option value="">Сначала выберите граф</option>
+                    </select>
+                </div>
+                <button class="glass-button" id="visualize-graph-btn">
+                    🎨 Визуализировать граф
+                </button>
+                
+                <!-- Блок для отображения изображения графа -->
+                <div class="graph-display-section" id="graph-display-section" style="display: none;">
+                    <div class="graph-image-container">
+                        <img id="graph-image" src="" alt="Граф" class="graph-image-display">
+                        <div class="graph-info" id="graph-info">
+                            <span class="graph-id-display"></span>
+                            <span class="driver-id-display"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопка запуска на квантовом компьютере -->
+            <div class="quantum-section">
+                <h4>Квантовые вычисления</h4>
+                <div class="input-group">
+                    <label for="quantum-graph-id">ID графа для квантовых вычислений:</label>
+                    <select id="quantum-graph-id" class="glass-input">
+                        <option value="">Выберите граф...</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="quantum-qasm-file">QASM файл для квантовых вычислений:</label>
+                    <select id="quantum-qasm-file" class="glass-input" disabled>
+                        <option value="">Сначала выберите граф...</option>
+                    </select>
+                </div>
+                <button class="glass-button primary" id="run-quantum-btn" disabled>
+                    ⚛️ Запустить алгоритм на квантовом компьютере
+                </button>
+                <div id="quantum-result" class="quantum-result hidden">
+                    <!-- Результат квантовых вычислений будет показан здесь -->
+                </div>
+            </div>
+
+            <!-- Декомпозированный квантово вдохновлённый алгоритм -->
+            <div class="input-section">
+                <h4>Декомпозированный квантово вдохновлённый алгоритм</h4>
+                <p class="section-description">Запуск алгоритма предварительной обработки для декомпозиции задачи</p>
+                <button class="glass-button primary" id="run-decomposition-btn">
+                    🔬 Запустить декомпозированный алгоритм
+                </button>
+                <div id="decomposition-result" class="decomposition-result hidden">
+                    <!-- Результат декомпозированного алгоритма будет показан здесь -->
+                </div>
+            </div>
+
+            <!-- Скачивание результатов -->
+            <div class="download-section">
+                <h4>Скачать все результаты</h4>
+                <div class="download-buttons" id="download-buttons">
+                    <a href="#" class="download-btn" id="download-archive">
+                        <span>📦</span>
+                        Скачать архив со всеми файлами
+                    </a>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="glass-button" id="back-to-logs-btn" style="margin-right: 1rem;">
+                    ← Назад к логам
+                </button>
+                <button class="glass-button primary" id="restart-btn">
+                🔄 Начать заново
+            </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    class QuantumHackathonApp {
+        constructor() {
+            this.currentScreen = 1;
+            this.processing = false;
+            this.selectedFile = null;
+            this.logIndex = 0;
+            this.imagePollingInterval = null;
+            
+            // Обработчик навигации браузера
+            window.addEventListener('popstate', (event) => {
+                if (event.state && event.state.screen) {
+                    this.showScreen(event.state.screen);
+                }
+            });
+
+            this.logs = [
+                "[INFO] Инициализация системы...",
+                "[DEBUG] Загрузка входных данных из CSV",
+                "[INFO] Обнаружено 1247 записей",
+                "[DEBUG] Запуск Python скрипта обработки",
+                "[INFO] Применение квантового алгоритма...",
+                "[DEBUG] Итерация 1/10 завершена",
+                "[DEBUG] Итерация 2/10 завершена",
+                "[INFO] Генерация графа зависимостей",
+                "[DEBUG] Визуализация графа 1",
+                "[DEBUG] Итерация 3/10 завершена",
+                "[INFO] Оптимизация параметров...",
+                "[DEBUG] Визуализация графа 2",
+                "[DEBUG] Итерация 4/10 завершена",
+                "[DEBUG] Итерация 5/10 завершена",
+                "[INFO] Промежуточные результаты сохранены",
+                "[DEBUG] Визуализация графа 3",
+                "[DEBUG] Итерация 6/10 завершена",
+                "[WARNING] Обнаружена аномалия в данных, применена коррекция",
+                "[DEBUG] Итерация 7/10 завершена",
+                "[INFO] Финальная обработка данных",
+                "[DEBUG] Визуализация графа 4",
+                "[DEBUG] Итерация 8/10 завершена",
+                "[DEBUG] Итерация 9/10 завершена",
+                "[DEBUG] Итерация 10/10 завершена",
+                "[INFO] Расчет метрик качества",
+                "[DEBUG] Сохранение результатов в CSV",
+                "[INFO] Обработка завершена успешно!"
+            ];
+
+            this.initializeApp();
+        }
+
+        initializeApp() {
+            this.setupBackgroundAnimation();
+            this.setupEventListeners();
+            this.setupFileUpload();
+        }
+
+        setupBackgroundAnimation() {
+            const canvas = document.getElementById('background-canvas');
+            const ctx = canvas.getContext('2d');
+
+            const resizeCanvas = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            };
+
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            let time = 0;
+            const animate = () => {
+                time += 0.01;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Create gradient background
+                const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                gradient.addColorStop(0, '#0f0f23');
+                gradient.addColorStop(0.5, '#1a1a2e');
+                gradient.addColorStop(1, '#16213e');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Draw animated waves
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, canvas.height / 2);
+
+                    for (let x = 0; x <= canvas.width; x += 10) {
+                        const y = canvas.height / 2 +
+                            Math.sin((x * 0.01) + (time * 2) + (i * 2)) * (50 + i * 20) +
+                            Math.sin((x * 0.02) + (time * 1.5) + (i * 1.5)) * (30 + i * 10);
+                        ctx.lineTo(x, y);
+                    }
+
+                    ctx.lineTo(canvas.width, canvas.height);
+                    ctx.lineTo(0, canvas.height);
+                    ctx.closePath();
+
+                    const alpha = 0.1 - (i * 0.03);
+                    ctx.fillStyle = `rgba(100, 255, 218, ${alpha})`;
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(animate);
+            };
+
+            animate();
+        }
+
+        setupEventListeners() {
+            // Upload button
+            document.getElementById('upload-btn').addEventListener('click', () => {
+                if (this.selectedFile) {
+                    this.startProcessing();
+                }
+            });
+
+            // Restart button
+            document.getElementById('restart-btn').addEventListener('click', () => {
+                this.restart();
+            });
+
+            // Navigation buttons
+            document.getElementById('to-results-btn').addEventListener('click', () => {
+                this.showScreen(3);
+                // Загружаем данные для выпадающих списков
+                this.loadGraphsAndDrivers();
+                // Загружаем реальные метрики
+                this.loadRealMetrics();
+                // Рассчитываем стоимость проезда
+                this.calculateCost();
+            });
+
+            document.getElementById('back-to-upload-btn').addEventListener('click', () => {
+                this.showScreen(1);
+            });
+
+            document.getElementById('back-to-logs-btn').addEventListener('click', () => {
+                this.showScreen(2);
+            });
+
+            // Download archive button
+            document.getElementById('download-archive').addEventListener('click', (e) => {
+                e.preventDefault();
+                this.downloadArchive();
+            });
+
+            // Visualize graph button
+            document.getElementById('visualize-graph-btn').addEventListener('click', () => {
+                this.visualizeGraph();
+            });
+
+            // Run quantum algorithm button
+            document.getElementById('run-quantum-btn').addEventListener('click', () => {
+                this.runQuantumAlgorithm();
+            });
+
+            // Run decomposition algorithm button
+            document.getElementById('run-decomposition-btn').addEventListener('click', () => {
+                this.runDecompositionAlgorithm();
+            });
+        }
+
+        setupFileUpload() {
+            const uploadZone = document.getElementById('upload-zone');
+            const fileInput = document.getElementById('file-input');
+            const fileInfo = document.getElementById('file-info');
+            const fileDetails = document.getElementById('file-details');
+            const uploadBtn = document.getElementById('upload-btn');
+
+            uploadZone.addEventListener('click', () => fileInput.click());
+
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    this.handleFileSelect(files[0]);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    this.handleFileSelect(Array.from(e.target.files));
+                }
+            });
+        }
+
+        handleFileSelect(files) {
+            // Поддержка как одного файла, так и массива файлов
+            const fileList = Array.isArray(files) ? files : [files];
+            
+            if (fileList.length === 1 && (fileList[0].type === 'text/csv' || fileList[0].name.endsWith('.csv'))) {
+                // Один CSV файл
+                this.selectedFile = fileList[0];
+                this.selectedFiles = null;
+                this.fileType = 'csv';
+                
+                const fileInfo = document.getElementById('file-info');
+                const fileDetails = document.getElementById('file-details');
+                const uploadBtn = document.getElementById('upload-btn');
+
+                fileDetails.innerHTML = `
+                        <strong>Файл выбран:</strong> ${fileList[0].name}<br>
+                        <strong>Размер:</strong> ${(fileList[0].size / 1024).toFixed(2)} KB<br>
+                        <strong>Тип:</strong> CSV файл
+                    `;
+
+                fileInfo.classList.add('show');
+                uploadBtn.disabled = false;
+            } else if (fileList.length === 2 && fileList.every(f => f.name.endsWith('.npy'))) {
+                // Два NPY файла
+                this.selectedFile = null;
+                this.selectedFiles = fileList;
+                this.fileType = 'npy';
+                
+                const fileInfo = document.getElementById('file-info');
+                const fileDetails = document.getElementById('file-details');
+                const uploadBtn = document.getElementById('upload-btn');
+
+                fileDetails.innerHTML = `
+                        <strong>Файлы выбраны:</strong><br>
+                        • ${fileList[0].name} (${(fileList[0].size / 1024).toFixed(2)} KB)<br>
+                        • ${fileList[1].name} (${(fileList[1].size / 1024).toFixed(2)} KB)<br>
+                        <strong>Тип:</strong> NPY файлы
+                    `;
+
+                fileInfo.classList.add('show');
+                uploadBtn.disabled = false;
+            } else {
+                alert('Пожалуйста, выберите либо один CSV файл, либо два NPY файла');
+            }
+        }
+
+
+        showScreen(screenNumber) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            document.getElementById(`screen-${screenNumber}`).classList.add('active');
+            this.currentScreen = screenNumber;
+            this.updateProgressIndicator();
+            
+            // Добавляем запись в историю браузера
+            history.pushState({ screen: screenNumber }, '', `#screen-${screenNumber}`);
+            
+            // Загружаем метрики при переходе на экран результатов
+            if (screenNumber === 3) {
+                this.loadMetrics();
+            }
+        }
+
+        updateProgressIndicator() {
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index + 1 === this.currentScreen) {
+                    step.classList.add('active');
+                } else if (index + 1 < this.currentScreen) {
+                    step.classList.add('completed');
+                }
+            });
+        }
+
+        startProcessing() {
+            this.showScreen(2);
+            this.processing = true;
+            this.logIndex = 0;
+
+            // Clear previous logs
+            document.getElementById('logs-container').innerHTML = '';
+
+            // Start real log streaming from backend
+            this.startRealLogStreaming();
+
+            // Start image polling for any future visualizations
+            this.startImagePolling();
+        }
+
+        startRealLogStreaming() {
+            if (!this.selectedFile && !this.selectedFiles) {
+                console.error('No file selected');
+                return;
+            }
+
+            // Создаем FormData для загрузки файла(ов)
+            const formData = new FormData();
+            
+            if (this.fileType === 'csv' && this.selectedFile) {
+                formData.append('file', this.selectedFile);
+                formData.append('fileType', 'csv');
+            } else if (this.fileType === 'npy' && this.selectedFiles) {
+                formData.append('file1', this.selectedFiles[0]);
+                formData.append('file2', this.selectedFiles[1]);
+                formData.append('fileType', 'npy');
+            } else {
+                console.error('Invalid file selection');
+                return;
+            }
+
+            // Загружаем файл(ы) на сервер
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.text();
+                }
+                throw new Error('Upload failed');
+            })
+            .then(html => {
+                // Парсим имя файла из ответа
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const fileParam = new URLSearchParams(window.location.search).get('file') || 
+                    (this.selectedFile ? this.selectedFile.name : this.selectedFiles[0].name);
+                
+                console.log('File parameter:', fileParam);
+                console.log('File type:', this.fileType);
+                
+                // Подключаемся к SSE стриму
+                this.connectToLogStream(fileParam);
+            })
+            .catch(error => {
+                console.error('Upload error:', error);
+                this.addLogEntry('[ERROR] Ошибка загрузки файла: ' + error.message);
+            });
+        }
+
+        connectToLogStream(filename) {
+            console.log('Connecting to log stream with filename:', filename);
+            const eventSource = new EventSource(`/stream-logs?file=${encodeURIComponent(filename)}`);
+            
+            eventSource.addEventListener('log', (event) => {
+                this.addLogEntry(event.data);
+                
+                // Trigger slide change on visualization logs
+                if (event.data.includes('Визуализация графа')) {
+                    const graphNumber = event.data.match(/графа (\d+)/)?.[1];
+                    if (graphNumber) {
+                        setTimeout(() => {
+                            this.goToSlide(parseInt(graphNumber) - 1);
+                        }, 500);
+                    }
+                }
+            });
+
+            eventSource.addEventListener('end', (event) => {
+                this.processing = false;
+                document.getElementById('to-results-btn').classList.remove('hidden');
+                eventSource.close();
+            });
+
+            eventSource.addEventListener('error', (event) => {
+                console.error('EventSource error:', event);
+                this.addLogEntry('[ERROR] ' + (event.data || 'Connection error'));
+                this.processing = false;
+                eventSource.close();
+            });
+
+            eventSource.onerror = (event) => {
+                console.error('EventSource connection error:', event);
+                this.addLogEntry('[ERROR] Не удалось подключиться к серверу');
+                this.processing = false;
+                eventSource.close();
+            };
+
+            // Сохраняем ссылку для закрытия при необходимости
+            this.eventSource = eventSource;
+        }
+
+        streamLogs() {
+            if (this.logIndex >= this.logs.length) {
+                this.processing = false;
+                document.getElementById('to-results-btn').classList.remove('hidden');
+                return;
+            }
+
+            const log = this.logs[this.logIndex];
+            this.addLogEntry(log);
+            this.logIndex++;
+
+            // Trigger slide change on visualization logs
+            if (log.includes('Визуализация графа')) {
+                const graphNumber = log.match(/графа (\d+)/)?.[1];
+                if (graphNumber) {
+                    setTimeout(() => {
+                        this.goToSlide(parseInt(graphNumber) - 1);
+                    }, 500);
+                }
+            }
+
+            const delay = Math.random() * 800 + 400; // 400-1200ms delay
+            setTimeout(() => this.streamLogs(), delay);
+        }
+
+        addLogEntry(logText) {
+            const container = document.getElementById('logs-container');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+
+            const now = new Date();
+            const timestamp = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            const levelMatch = logText.match(/\[(\w+)\]/);
+            const level = levelMatch ? levelMatch[1] : 'INFO';
+            const message = logText.replace(/\[\w+\]\s*/, '');
+
+            entry.innerHTML = `
+                    <span class="log-timestamp">${timestamp}</span>
+                    <span class="log-level ${level}">${level}</span>
+                    <span class="log-message">${message}</span>
+                `;
+
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        startImagePolling() {
+            this.imagePollingInterval = setInterval(() => {
+                this.updateSlideshowImages();
+            }, 2000);
+        }
+
+        updateSlideshowImages() {
+            // Метод для будущего использования, если понадобится отображение изображений
+            fetch('/images/list')
+                .then(response => response.json())
+                .then(images => {
+                    console.log('Available images:', images);
+                })
+                .catch(error => {
+                    console.log('No images available yet');
+                });
+        }
+
+        downloadRealFile(filename) {
+            // Скачиваем реальный файл с сервера
+            const link = document.createElement('a');
+            link.href = `/outputs/${filename}`;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        downloadArchive() {
+            // Скачиваем архив со всеми файлами
+            const link = document.createElement('a');
+            link.href = '/download/archive';
+            link.download = 'quantum_results_archive.zip';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        loadMetrics() {
+            // Загружаем метрики с сервера
+            fetch('/outputs/metrics.json')
+                .then(response => response.json())
+                .then(metrics => {
+                    this.updateMetricsDisplay(metrics);
+                })
+                .catch(error => {
+                    console.log('Metrics not available yet');
+                });
+        }
+
+        updateMetricsDisplay(metrics) {
+            document.getElementById('total-records').textContent = metrics.total_records || '-';
+            document.getElementById('processing-time').textContent = metrics.processing_time || '-';
+            document.getElementById('accuracy').textContent = (metrics.accuracy || 0) + '%';
+            document.getElementById('quantum-efficiency').textContent = (metrics.quantum_efficiency || 0) + '%';
+            document.getElementById('optimization-score').textContent = (metrics.optimization_score || 0) + '%';
+            document.getElementById('errors-fixed').textContent = metrics.errors_fixed || 0;
+        }
+
+        visualizeGraph() {
+            const graphId = document.getElementById('graph-id').value;
+            const driverId = document.getElementById('driver-id').value;
+            
+            if (!graphId || !driverId) {
+                alert('Пожалуйста, заполните оба поля: ID графа и ID водителя');
+                return;
+            }
+            
+            // Показываем индикатор загрузки
+            const button = document.getElementById('visualize-graph-btn');
+            const originalText = button.textContent;
+            button.textContent = '⏳ Обработка...';
+            button.disabled = true;
+            
+            // Вызываем бэкенд
+            fetch('/api/visualize-graph', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    graphId: graphId,
+                    driverId: driverId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Показываем изображение
+                    this.showGraphImage(data.imagePath, graphId, driverId);
+                } else {
+                    // Показываем ошибку
+                    alert(`Ошибка визуализации:\n${data.message}\n\nДетали:\n${data.output || 'Нет дополнительной информации'}`);
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка визуализации:', error);
+                alert('Ошибка при визуализации графа');
+            })
+            .finally(() => {
+                button.textContent = originalText;
+                button.disabled = false;
+            });
+        }
+        
+        showGraphImage(imagePath, graphId, driverId) {
+            // Показываем блок отображения графа
+            const graphDisplaySection = document.getElementById('graph-display-section');
+            const graphImage = document.getElementById('graph-image');
+            const graphIdDisplay = document.querySelector('.graph-id-display');
+            const driverIdDisplay = document.querySelector('.driver-id-display');
+            
+            // Обновляем изображение и информацию
+            graphImage.src = imagePath;
+            graphImage.alt = `Граф ${graphId} - Водитель ${driverId}`;
+            graphIdDisplay.textContent = `Граф: ${graphId}`;
+            driverIdDisplay.textContent = `Водитель: ${driverId}`;
+            
+            // Добавляем обработчик клика для увеличения
+            graphImage.onclick = () => {
+                this.showImageModal(imagePath, `Граф ${graphId} - Водитель ${driverId}`);
+            };
+            
+            // Показываем блок
+            graphDisplaySection.style.display = 'block';
+            
+            // Плавная прокрутка к блоку
+            graphDisplaySection.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'nearest' 
+            });
+        }
+        
+        // Модальное окно для увеличенного изображения
+        showImageModal(imagePath, title) {
+            const modal = document.createElement('div');
+            modal.className = 'image-modal';
+            modal.innerHTML = `
+                <div class="image-modal-content">
+                    <div class="image-modal-header">
+                        <h3>${title}</h3>
+                        <button class="image-modal-close">&times;</button>
+                    </div>
+                    <div class="image-modal-body">
+                        <img src="${imagePath}" alt="${title}" class="image-modal-img">
+                    </div>
+                </div>
+            `;
+            
+            // Добавляем стили для модального окна
+            const style = document.createElement('style');
+            style.textContent = `
+                .image-modal {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background-color: rgba(0, 0, 0, 0.9);
+                    z-index: 1000;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                }
+                .image-modal-content {
+                    background: rgba(255, 255, 255, 0.1);
+                    border-radius: 15px;
+                    max-width: 95%;
+                    max-height: 95%;
+                    overflow: auto;
+                    backdrop-filter: blur(10px);
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                }
+                .image-modal-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 20px;
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                    color: white;
+                }
+                .image-modal-close {
+                    background: none;
+                    border: none;
+                    font-size: 24px;
+                    cursor: pointer;
+                    color: white;
+                }
+                .image-modal-body {
+                    padding: 20px;
+                    text-align: center;
+                }
+                .image-modal-img {
+                    max-width: 100%;
+                    max-height: 80vh;
+                    border-radius: 8px;
+                    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Добавляем обработчики событий
+            modal.querySelector('.image-modal-close').onclick = () => {
+                document.body.removeChild(modal);
+                document.head.removeChild(style);
+            };
+            
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                    document.head.removeChild(style);
+                }
+            };
+            
+            // Показываем модальное окно
+            document.body.appendChild(modal);
+        }
+
+        // Загрузка данных для выпадающих списков
+        loadGraphsAndDrivers() {
+            fetch('/api/graphs-drivers')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        this.populateGraphSelect(data.graphs);
+                        this.setupGraphDriverInteraction(data.graphs);
+                        this.populateQuantumGraphSelect(data.graphs);
+                    } else {
+                        console.error('Ошибка загрузки данных:', data.message);
+                        this.showErrorInSelects('Ошибка загрузки данных: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка при загрузке графов и водителей:', error);
+                    this.showErrorInSelects('Ошибка соединения с сервером');
+                });
+        }
+
+        // Заполнение списка графов
+        populateGraphSelect(graphs) {
+            const graphSelect = document.getElementById('graph-id');
+            const driverSelect = document.getElementById('driver-id');
+            
+            // Очищаем списки
+            graphSelect.innerHTML = '<option value="">Выберите граф...</option>';
+            driverSelect.innerHTML = '<option value="">Сначала выберите граф</option>';
+            
+            // Добавляем графы (используем одинаковую нумерацию с контейнером: 0-based)
+            Object.keys(graphs).sort((a, b) => parseInt(a) - parseInt(b)).forEach(graphId => {
+                const option = document.createElement('option');
+                option.value = graphId;
+                option.textContent = `Граф ${graphId} (${graphs[graphId].length} водителей)`;
+                graphSelect.appendChild(option);
+            });
+        }
+
+        // Заполнение списка графов для квантовых вычислений
+        populateQuantumGraphSelect(graphs) {
+            const quantumGraphSelect = document.getElementById('quantum-graph-id');
+            
+            // Очищаем список
+            quantumGraphSelect.innerHTML = '<option value="">Выберите граф...</option>';
+            
+            // Добавляем графы (используем одинаковую нумерацию с контейнером: 0-based)
+            Object.keys(graphs).sort((a, b) => parseInt(a) - parseInt(b)).forEach(graphId => {
+                const option = document.createElement('option');
+                option.value = graphId;
+                option.textContent = `Граф ${graphId}`;
+                quantumGraphSelect.appendChild(option);
+            });
+
+            // Добавляем обработчик изменения выбора
+            quantumGraphSelect.addEventListener('change', () => {
+                const runQuantumBtn = document.getElementById('run-quantum-btn');
+                const qasmSelect = document.getElementById('quantum-qasm-file');
+                const graphId = quantumGraphSelect.value;
+                runQuantumBtn.disabled = true;
+                qasmSelect.disabled = true;
+                qasmSelect.innerHTML = '<option value="">Загрузка QASM файлов...</option>';
+                if (graphId) {
+                    console.log('=== Frontend QASM Debug ===');
+                    console.log('Loading QASM files for graph:', graphId);
+                    console.log('Graph ID type:', typeof graphId);
+                    console.log('Graph ID value:', graphId);
+                    
+                    fetch(`/api/graph-qasm-files?graphId=${encodeURIComponent(graphId)}`)
+                        .then(r => {
+                            console.log('Response status:', r.status);
+                            return r.json();
+                        })
+                        .then(data => {
+                            console.log('QASM files response:', data);
+                            console.log('Success:', data.success);
+                            console.log('QASM files array:', data.qasmFiles);
+                            console.log('QASM files length:', data.qasmFiles ? data.qasmFiles.length : 'undefined');
+                            
+                            if (data.success && Array.isArray(data.qasmFiles)) {
+                                qasmSelect.innerHTML = '<option value="">Выберите QASM файл...</option>';
+                                data.qasmFiles.forEach(file => {
+                                    console.log('Adding QASM file option:', file.filename);
+                                    const opt = document.createElement('option');
+                                    opt.value = file.filename;
+                                    opt.textContent = file.filename;
+                                    qasmSelect.appendChild(opt);
+                                });
+                                qasmSelect.disabled = false;
+                                qasmSelect.addEventListener('change', () => {
+                                    runQuantumBtn.disabled = !qasmSelect.value;
+                                }, { once: true });
+                            } else {
+                                console.log('No QASM files found or error in response');
+                                qasmSelect.innerHTML = '<option value="">QASM файлы не найдены</option>';
+                                qasmSelect.disabled = true;
+                            }
+                            console.log('=== End Frontend Debug ===');
+                        })
+                        .catch(err => {
+                            console.error('Error loading QASM files:', err);
+                            qasmSelect.innerHTML = '<option value="">Ошибка загрузки QASM файлов</option>';
+                            qasmSelect.disabled = true;
+                        });
+                } else {
+                    qasmSelect.innerHTML = '<option value="">Сначала выберите граф...</option>';
+                }
+            });
+        }
+
+        // Настройка взаимодействия между списками
+        setupGraphDriverInteraction(graphs) {
+            const graphSelect = document.getElementById('graph-id');
+            const driverSelect = document.getElementById('driver-id');
+            
+            graphSelect.addEventListener('change', () => {
+                const selectedGraphId = graphSelect.value;
+                driverSelect.innerHTML = '<option value="">Выберите водителя...</option>';
+                
+                if (selectedGraphId && graphs[selectedGraphId]) {
+                    graphs[selectedGraphId].forEach(driverId => {
+                        const option = document.createElement('option');
+                        option.value = driverId;
+                        option.textContent = `Водитель ${driverId}`;
+                        driverSelect.appendChild(option);
+                    });
+                } else {
+                    driverSelect.innerHTML = '<option value="">Сначала выберите граф</option>';
+                }
+            });
+        }
+
+        // Показ ошибки в выпадающих списках
+        showErrorInSelects(message) {
+            const graphSelect = document.getElementById('graph-id');
+            const driverSelect = document.getElementById('driver-id');
+            
+            graphSelect.innerHTML = `<option value="">${message}</option>`;
+            driverSelect.innerHTML = '<option value="">Ошибка загрузки</option>';
+        }
+
+        // Загрузка реальных метрик
+        loadRealMetrics() {
+            fetch('/api/real-metrics')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        this.updateMetricsDisplay(data.metrics);
+                    } else {
+                        console.error('Ошибка загрузки метрик:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка при загрузке метрик:', error);
+                });
+        }
+
+        // Обновление отображения метрик
+        updateMetricsDisplay(metrics) {
+            // Обновляем только оставшиеся метрики
+            if (metrics.totalGraphs !== undefined) {
+                document.getElementById('total-graphs').textContent = metrics.totalGraphs;
+            }
+            if (metrics.totalDrivers !== undefined) {
+                document.getElementById('total-drivers').textContent = metrics.totalDrivers;
+            }
+        }
+
+        // Расчет стоимости проезда
+        calculateCost() {
+            fetch('/api/calculate-cost')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('total-cost').textContent = data.totalCost;
+                    } else {
+                        console.error('Ошибка расчета стоимости:', data.message);
+                        document.getElementById('total-cost').textContent = 'Ошибка';
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка при расчете стоимости:', error);
+                    document.getElementById('total-cost').textContent = 'Ошибка';
+                });
+        }
+
+        runQuantumAlgorithm() {
+            const button = document.getElementById('run-quantum-btn');
+            const resultDiv = document.getElementById('quantum-result');
+            const graphSelect = document.getElementById('quantum-graph-id');
+            const qasmSelect = document.getElementById('quantum-qasm-file');
+            
+            const graphId = graphSelect.value;
+            const qasmFile = qasmSelect.value;
+            if (!graphId) {
+                alert('Пожалуйста, выберите граф для квантовых вычислений');
+                return;
+            }
+            if (!qasmFile) {
+                alert('Пожалуйста, выберите QASM файл для квантовых вычислений');
+                return;
+            }
+            
+            // Показываем индикатор загрузки
+            const originalText = button.textContent;
+            button.textContent = '⏳ Запуск на квантовом компьютере...';
+            button.disabled = true;
+            
+            // Вызов квантового API с выбранным графом и QASM файлом
+            fetch('/api/run-quantum', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    graphId: graphId,
+                    qasmFile: qasmFile
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.status === 'completed') {
+                        // Успешное выполнение с данными
+                        let resultHtml = '<h5>✅ Результат квантовых вычислений:</h5>';
+                        if (data.data) {
+                            resultHtml += '<p><strong>Результаты измерений:</strong></p><ul>';
+                            for (const [key, value] of Object.entries(data.data)) {
+                                resultHtml += `<li>Состояние ${key}: ${value} раз</li>`;
+                            }
+                            resultHtml += '</ul>';
+                        }
+                        resultDiv.innerHTML = resultHtml;
+                    } else if (data.status === 'email') {
+                        // Результаты будут отправлены по почте
+                        resultDiv.innerHTML = `
+                            <h5>📧 Результаты квантовых вычислений:</h5>
+                            <p><strong>Статус:</strong> ${data.message}</p>
+                            <p>Результаты будут отправлены на вашу почту в течение некоторого времени.</p>
+                        `;
+                    } else {
+                        // Общий успех
+                        resultDiv.innerHTML = `
+                            <h5>✅ Результат квантовых вычислений:</h5>
+                            <p><strong>Статус:</strong> ${data.message}</p>
+                        `;
+                    }
+                } else {
+                    // Ошибка
+                    resultDiv.innerHTML = `
+                        <h5>❌ Ошибка квантовых вычислений:</h5>
+                        <p><strong>Ошибка:</strong> ${data.message}</p>
+                    `;
+                }
+                resultDiv.classList.remove('hidden');
+                resultDiv.classList.add('show');
+            })
+            .catch(error => {
+                console.error('Ошибка квантовых вычислений:', error);
+                resultDiv.innerHTML = `
+                    <h5>Ошибка квантовых вычислений:</h5>
+                    <p>Не удалось подключиться к квантовому компьютеру. Попробуйте позже.</p>
+                `;
+                resultDiv.classList.remove('hidden');
+                resultDiv.classList.add('show');
+            })
+            .finally(() => {
+                button.textContent = originalText;
+                button.disabled = false;
+            });
+        }
+
+        runDecompositionAlgorithm() {
+            const button = document.getElementById('run-decomposition-btn');
+            const resultDiv = document.getElementById('decomposition-result');
+            
+            // Показываем индикатор загрузки
+            const originalText = button.textContent;
+            button.textContent = '⏳ Запуск декомпозированного алгоритма...';
+            button.disabled = true;
+            
+            // Очищаем предыдущий результат
+            resultDiv.innerHTML = '';
+            resultDiv.classList.add('hidden');
+            
+            fetch('/api/run-decomposition', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <h5>✅ Декомпозированный алгоритм выполнен успешно:</h5>
+                        <p><strong>Статус:</strong> ${data.message}</p>
+                        <p><strong>Время выполнения:</strong> ${data.executionTime || 'Неизвестно'}</p>
+                    `;
+                    resultDiv.classList.add('success');
+                } else {
+                    resultDiv.innerHTML = `
+                        <h5>❌ Ошибка декомпозированного алгоритма:</h5>
+                        <p><strong>Ошибка:</strong> ${data.message}</p>
+                    `;
+                    resultDiv.classList.add('error');
+                }
+                resultDiv.classList.remove('hidden');
+                resultDiv.classList.add('show');
+            })
+            .catch(error => {
+                console.error('Ошибка декомпозированного алгоритма:', error);
+                resultDiv.innerHTML = `
+                    <h5>❌ Ошибка декомпозированного алгоритма:</h5>
+                    <p>Не удалось запустить алгоритм. Попробуйте позже.</p>
+                `;
+                resultDiv.classList.add('error');
+                resultDiv.classList.remove('hidden');
+                resultDiv.classList.add('show');
+            })
+            .finally(() => {
+                button.textContent = originalText;
+                button.disabled = false;
+            });
+        }
+
+        downloadFile(filename, content) {
+            const blob = new Blob([`Пример содержимого файла: ${filename}\nСодержимое: ${content}`], {
+                type: 'text/plain'
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        restart() {
+            this.currentScreen = 1;
+            this.selectedFile = null;
+            this.processing = false;
+            this.logIndex = 0;
+
+            // Close EventSource if exists
+            if (this.eventSource) {
+                this.eventSource.close();
+                this.eventSource = null;
+            }
+
+            // Reset UI
+            document.getElementById('file-info').classList.remove('show');
+            document.getElementById('upload-btn').disabled = true;
+            document.getElementById('to-results-btn').classList.add('hidden');
+            document.getElementById('logs-container').innerHTML = '';
+            document.getElementById('file-input').value = '';
+
+            // Clear intervals
+            if (this.imagePollingInterval) {
+                clearInterval(this.imagePollingInterval);
+            }
+
+            this.showScreen(1);
+        }
+    }
+
+    // Initialize the application
+    document.addEventListener('DOMContentLoaded', () => {
+        new QuantumHackathonApp();
+    });
+</script>
+</body>
+</html>

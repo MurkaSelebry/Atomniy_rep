@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: final
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+app:
+  upload-dir: ${java.io.tmpdir}/uploads
+  image-dir: ${java.io.tmpdir}/images
+
+quantum:
+  api:
+    base-url: https://mireatom.mirea.ru/dagestanskie-uchenye/circuit/api
+    username: ${QUANTUM_API_USERNAME:murad1703@yandex.ru}
+    password: ${QUANTUM_API_PASSWORD:58e053b47c865a0fc5050de3de15c857}
+
+server:
+  port: 8080

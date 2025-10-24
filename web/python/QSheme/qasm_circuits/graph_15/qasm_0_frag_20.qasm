@@ -1,0 +1,18 @@
+OPENQASM 3.0;
+include "stdgates.inc";
+qubit[3] q;
+h q[0];
+h q[1];
+h q[2];
+rz(-3.780660628233813) q[0];
+rz(-4.713049603318087) q[1];
+rz(-1.7164326325066404) q[2];
+cx q[0], q[2];
+rz(pi/16) q[2];
+cx q[0], q[2];
+cx q[1], q[2];
+rz(pi/16) q[2];
+cx q[1], q[2];
+rx(pi/2) q[0];
+rx(pi/2) q[1];
+rx(pi/2) q[2];

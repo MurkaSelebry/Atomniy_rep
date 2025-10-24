@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Метрики — Дагестанские ученые</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="bg-animated"></div>
+
+  <div class="glass-card center">
+    <h2>Результаты и метрики</h2>
+    <div th:if="${files.size()==0}">
+      Пока нет файлов.
+    </div>
+    <ul>
+      <li th:each="f : ${files}">
+        <a th:href="@{'/outputs/' + ${f}}" th:text="${f}">file</a>
+      </li>
+    </ul>
+  </div>
+</body>
+</html>
