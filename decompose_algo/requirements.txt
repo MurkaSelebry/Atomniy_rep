@@ -1,0 +1,10 @@
+numpy
+networkx
+scipy
+scikit-learn
+matplotlib
+qsharp
+qiskit
+dimod
+dwave-neal
+dwave-greedy
